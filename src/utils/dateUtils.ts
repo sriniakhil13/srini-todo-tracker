@@ -34,7 +34,6 @@ export function isLastDayOfMonth(date = new Date()): boolean {
 }
 
 export function isLastDayOfWeek(date = new Date()): boolean {
-  // Sunday (0) is standard week end
   return date.getDay() === 0;
 }
 
@@ -54,14 +53,66 @@ export interface DueTodayInfo {
   isUrgent?: boolean;
 }
 
-/**
- * Evaluates whether a task is due today based on:
- * 1. Daily tasks (always due today unless already completed)
- * 2. One-time tasks scheduled for today or open
- * 3. Weekly tasks if today is the week's last day (Sunday) or matches weekday
- * 4. Monthly tasks if today is month's last day, or matches the day-of-month (e.g. 28th, 5th)
- * 5. Explicit "today" due dates
- */
+export interface OverdueInfo {
+  isOverdue: boolean;
+  reason?: string;
+  daysLate?: number;
+}
+
+export function getOverdueInfo(task: TodoItem, date = new Date()): OverdueInfo {
+  if (task.isCompleted || !task.dueDate) {
+    return { isOverdue: false };
+  }
+
+  const todayDateNum = date.getDate();
+  const currentMonth = date.getMonth();
+  const currentYear = date.getFullYear();
+  const dueLower = task.dueDate.toLowerCase().trim();
+
+  // 1. Explicit ISO date (YYYY-MM-DD)
+  const isoMatch = dueLower.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    const targetDate = new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+    const todayZero = new Date(currentYear, currentMonth, todayDateNum);
+    const diffDays = Math.round((todayZero.getTime() - targetDate.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays > 0) {
+      return { isOverdue: true, daysLate: diffDays, reason: `${diffDays}d overdue` };
+    }
+  }
+
+  // 2. Monthly recurrence with day number (e.g. "5th", "5th of month", "10th")
+  if (task.recurrence === 'monthly') {
+    const dayMatch = dueLower.match(/(\d+)(?:st|nd|rd|th)?/);
+    if (dayMatch && !dueLower.includes('end of month')) {
+      const dayNum = parseInt(dayMatch[1], 10);
+      if (dayNum >= 1 && dayNum <= 31 && todayDateNum > dayNum) {
+        const daysLate = todayDateNum - dayNum;
+        return { isOverdue: true, daysLate, reason: `${daysLate}d past due (${task.dueDate})` };
+      }
+    }
+  }
+
+  // 3. Yearly recurrence with month name (e.g. "July 31", "March 15")
+  if (task.recurrence === 'yearly') {
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    for (let m = 0; m < months.length; m++) {
+      if (dueLower.includes(months[m])) {
+        const dayMatch = dueLower.match(/(\d+)/);
+        const day = dayMatch ? parseInt(dayMatch[1], 10) : 1;
+        const targetDate = new Date(currentYear, m, day);
+        const todayZero = new Date(currentYear, currentMonth, todayDateNum);
+        const diffDays = Math.round((todayZero.getTime() - targetDate.getTime()) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+          return { isOverdue: true, daysLate: diffDays, reason: `Overdue since ${months[m].toUpperCase()} ${day}` };
+        }
+        break;
+      }
+    }
+  }
+
+  return { isOverdue: false };
+}
+
 export function getDueTodayInfo(task: TodoItem, date = new Date()): DueTodayInfo {
   if (task.isCompleted) {
     return { isDue: false };
@@ -89,7 +140,6 @@ export function getDueTodayInfo(task: TodoItem, date = new Date()): DueTodayInfo
     if (!task.dueDate || dueLower.includes('today')) {
       return { isDue: true, reason: 'Today\'s action item', isUrgent: true };
     }
-    // Check if numeric date matches today (e.g. "2026-11-28" or "28")
     if (dueLower.includes(String(todayDateNum))) {
       return { isDue: true, reason: `Due on the ${todayDateNum}th`, isUrgent: true };
     }
@@ -97,16 +147,13 @@ export function getDueTodayInfo(task: TodoItem, date = new Date()): DueTodayInfo
 
   // 4. Monthly tasks:
   if (task.recurrence === 'monthly') {
-    // If today is the last day of the month -> ALL pending monthly tasks become due today!
     if (isMonthEnd) {
       return { isDue: true, reason: 'Month ends today! Last chance for target', isUrgent: true };
     }
-    // If dueDate matches today's day (e.g. "28th" or "28" or "5th")
     const dayMatch = dueLower.match(/(\d+)/);
     if (dayMatch && parseInt(dayMatch[1], 10) === todayDateNum) {
       return { isDue: true, reason: `Due today (${task.dueDate})`, isUrgent: true };
     }
-    // If dueDate says "end of month" and today is month end
     if (dueLower.includes('end of month') && isMonthEnd) {
       return { isDue: true, reason: 'Month ends today', isUrgent: true };
     }
@@ -114,11 +161,9 @@ export function getDueTodayInfo(task: TodoItem, date = new Date()): DueTodayInfo
 
   // 5. Weekly tasks:
   if (task.recurrence === 'weekly') {
-    // If today is Sunday (last day of the week) -> ALL pending weekly tasks become due today!
     if (isWeekEnd) {
       return { isDue: true, reason: 'Week ends today! Final weekly review', isUrgent: true };
     }
-    // If dueDate matches today's weekday (e.g. "Saturday", "Sunday")
     if (dueLower.includes(todayWeekday)) {
       return { isDue: true, reason: `Weekly milestone due ${todayWeekday}`, isUrgent: true };
     }

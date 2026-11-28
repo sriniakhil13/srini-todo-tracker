@@ -16,10 +16,11 @@ import {
   History,
   RotateCcw,
   Sparkles,
-  Zap
+  Zap,
+  AlertTriangle
 } from 'lucide-react';
 import { TodoItem, RecurrenceType, Category } from '../types/todo';
-import { formatPeriodLabel, formatDateFriendly, getDueTodayInfo } from '../utils/dateUtils';
+import { formatPeriodLabel, formatDateFriendly, getDueTodayInfo, getOverdueInfo } from '../utils/dateUtils';
 
 interface TodoCardProps {
   todo: TodoItem;
@@ -90,6 +91,7 @@ export const TodoCard: React.FC<TodoCardProps> = ({
   const recMeta = recurrenceStyles[todo.recurrence] || recurrenceStyles.once;
   const periodDisplay = formatPeriodLabel(todo.recurrence, todo.currentPeriodKey);
   const dueInfo = getDueTodayInfo(todo);
+  const overdueInfo = getOverdueInfo(todo);
 
   // Category Icon helper
   const getCategoryMeta = (cat: Category) => {
@@ -117,6 +119,8 @@ export const TodoCard: React.FC<TodoCardProps> = ({
       className={`group relative rounded-2xl p-5 sm:p-6 transition-all duration-300 border ${
         todo.isCompleted 
           ? 'bg-slate-900/40 border-slate-800/60 opacity-85' 
+          : overdueInfo.isOverdue
+          ? 'bg-slate-900/90 border-rose-500/50 shadow-xl shadow-rose-500/5 hover:border-rose-500/70'
           : dueInfo.isDue
           ? 'bg-slate-900/90 border-amber-500/40 shadow-xl shadow-amber-500/5 hover:border-amber-500/70'
           : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 hover:shadow-xl hover:shadow-blue-900/10'
@@ -130,6 +134,8 @@ export const TodoCard: React.FC<TodoCardProps> = ({
           className={`relative flex-shrink-0 mt-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 flex items-center justify-center transition-all duration-200 ${
             todo.isCompleted
               ? 'bg-emerald-500 border-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30 ring-2 ring-emerald-500/20'
+              : overdueInfo.isOverdue
+              ? 'border-rose-500/80 hover:border-rose-400 bg-rose-500/10 hover:bg-rose-500/20 ring-1 ring-rose-500/30'
               : dueInfo.isDue
               ? 'border-amber-500/80 hover:border-amber-400 bg-amber-500/10 hover:bg-amber-500/20 ring-1 ring-amber-500/30'
               : 'border-slate-600 hover:border-blue-400 bg-slate-950/60 hover:bg-blue-500/10'
@@ -144,8 +150,19 @@ export const TodoCard: React.FC<TodoCardProps> = ({
         <div className="flex-1 min-w-0">
           {/* Top Badges Row */}
           <div className="flex flex-wrap items-center gap-2 mb-2">
+            {/* Overdue Badge if past deadline */}
+            {overdueInfo.isOverdue && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500 text-white shadow-sm shadow-rose-500/30">
+                <AlertTriangle className="w-3 h-3 text-white" />
+                <span>Overdue</span>
+                {overdueInfo.reason && (
+                  <span className="opacity-90 font-medium">({overdueInfo.reason})</span>
+                )}
+              </span>
+            )}
+
             {/* Due Today Badge if active & due today */}
-            {dueInfo.isDue && (
+            {!overdueInfo.isOverdue && dueInfo.isDue && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30">
                 <Zap className="w-3 h-3 fill-slate-950" />
                 <span>Due Today</span>

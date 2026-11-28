@@ -12,7 +12,8 @@ import {
   Heart, 
   User, 
   X,
-  Zap
+  Zap,
+  AlertTriangle
 } from 'lucide-react';
 
 interface FilterBarProps {
@@ -20,32 +21,45 @@ interface FilterBarProps {
   onChangeFilter: (updater: (prev: FilterState) => FilterState) => void;
   activeCounts: Record<string, number>;
   dueTodayCount: number;
+  overdueCount: number;
 }
 
 export const FilterBar: React.FC<FilterBarProps> = ({ 
   filter, 
   onChangeFilter,
   activeCounts,
-  dueTodayCount
+  dueTodayCount,
+  overdueCount,
 }) => {
-  const viewOptions: Array<{ id: ViewFilter; label: string; icon?: React.ReactNode; isSpecial?: boolean }> = [
+  const viewOptions: Array<{ 
+    id: ViewFilter; 
+    label: string; 
+    icon?: React.ReactNode; 
+    badgeType?: 'amber' | 'rose' | 'default';
+  }> = [
     { 
       id: 'due_today', 
       label: 'Due Today', 
-      icon: <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400 animate-pulse" />, 
-      isSpecial: true 
+      icon: <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />, 
+      badgeType: 'amber' 
     },
-    { id: 'all', label: 'All Tasks' },
-    { id: 'monthly', label: 'Monthly' },
-    { id: 'weekly', label: 'Weekly' },
-    { id: 'daily', label: 'Daily' },
-    { id: 'yearly', label: 'Yearly' },
-    { id: 'once', label: 'One-Time' },
+    { 
+      id: 'overdue', 
+      label: 'Overdue', 
+      icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />, 
+      badgeType: 'rose' 
+    },
+    { id: 'all', label: 'All Tasks', badgeType: 'default' },
+    { id: 'monthly', label: 'Monthly', badgeType: 'default' },
+    { id: 'weekly', label: 'Weekly', badgeType: 'default' },
+    { id: 'daily', label: 'Daily', badgeType: 'default' },
+    { id: 'yearly', label: 'Yearly', badgeType: 'default' },
+    { id: 'once', label: 'One-Time', badgeType: 'default' },
   ];
 
   const categoryOptions: Array<{ id: 'all' | Category; label: string; icon?: React.ReactNode }> = [
     { id: 'all', label: 'All Categories' },
-    { id: 'finance', label: 'Credit Card & Finance', icon: <CreditCard className="w-3.5 h-3.5" /> },
+    { id: 'finance', label: 'Finance & Money', icon: <CreditCard className="w-3.5 h-3.5" /> },
     { id: 'bills', label: 'Bills & Utilities', icon: <Receipt className="w-3.5 h-3.5" /> },
     { id: 'personal', label: 'Personal & Messages', icon: <User className="w-3.5 h-3.5" /> },
     { id: 'health', label: 'Health & Habits', icon: <Heart className="w-3.5 h-3.5" /> },
@@ -60,37 +74,48 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-x-auto no-scrollbar scroll-smooth">
           {viewOptions.map((opt) => {
             const isSelected = filter.view === opt.id;
-            const count = opt.id === 'due_today' 
-              ? dueTodayCount 
-              : opt.id === 'all' 
-              ? activeCounts.all 
-              : activeCounts[opt.id] ?? 0;
+            let count = 0;
+            if (opt.id === 'due_today') count = dueTodayCount;
+            else if (opt.id === 'overdue') count = overdueCount;
+            else if (opt.id === 'all') count = activeCounts.all;
+            else count = activeCounts[opt.id] ?? 0;
+
+            let tabClasses = 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60';
+            if (isSelected) {
+              if (opt.badgeType === 'amber') {
+                tabClasses = 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/30';
+              } else if (opt.badgeType === 'rose') {
+                tabClasses = 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/30';
+              } else {
+                tabClasses = 'bg-blue-600 text-white shadow-sm shadow-blue-500/30';
+              }
+            } else {
+              if (opt.id === 'overdue' && count > 0) {
+                tabClasses = 'text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20';
+              } else if (opt.id === 'due_today') {
+                tabClasses = 'text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20';
+              }
+            }
 
             return (
               <button
                 key={opt.id}
                 onClick={() => onChangeFilter(f => ({ ...f, view: opt.id }))}
-                className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
-                  isSelected
-                    ? opt.isSpecial
-                      ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/30'
-                      : 'bg-blue-600 text-white shadow-sm shadow-blue-500/30'
-                    : opt.isSpecial
-                      ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${tabClasses}`}
               >
                 {opt.icon}
                 <span>{opt.label}</span>
                 {count > 0 && (
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
                     isSelected
-                      ? opt.isSpecial 
-                        ? 'bg-slate-950 text-amber-400' 
+                      ? opt.badgeType === 'amber'
+                        ? 'bg-slate-950 text-amber-400'
                         : 'bg-white/20 text-white'
-                      : opt.isSpecial
-                        ? 'bg-amber-500/30 text-amber-300'
-                        : 'bg-slate-800 text-slate-400'
+                      : opt.id === 'overdue'
+                      ? 'bg-rose-500/30 text-rose-300'
+                      : opt.id === 'due_today'
+                      ? 'bg-amber-500/30 text-amber-300'
+                      : 'bg-slate-800 text-slate-400'
                   }`}>
                     {count}
                   </span>

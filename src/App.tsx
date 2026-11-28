@@ -9,7 +9,7 @@ import { EditTaskModal } from './components/EditTaskModal';
 import { HistoryModal } from './components/HistoryModal';
 import { TodoItem, FilterState, ViewFilter } from './types/todo';
 import { loadTodos, saveTodos } from './utils/storage';
-import { getCurrentPeriodKey, getDueTodayInfo } from './utils/dateUtils';
+import { getCurrentPeriodKey, getDueTodayInfo, getOverdueInfo } from './utils/dateUtils';
 import { Plus, CheckSquare, Zap, Sparkles } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -35,6 +35,11 @@ export const App: React.FC = () => {
   // Tasks due today
   const dueTodayTasks = useMemo(() => {
     return todos.filter((t) => getDueTodayInfo(t).isDue);
+  }, [todos]);
+
+  // Tasks overdue
+  const overdueTasks = useMemo(() => {
+    return todos.filter((t) => getOverdueInfo(t).isOverdue);
   }, [todos]);
 
   // Completed today count
@@ -159,6 +164,12 @@ export const App: React.FC = () => {
           const completedToday = todo.isCompleted && todo.lastCompletedAt?.startsWith(todayKey);
           if (!dueInfo.isDue && !completedToday) return false;
         }
+      } else if (filter.view === 'overdue') {
+        const overdueInfo = getOverdueInfo(todo);
+        if (filter.status === 'completed') {
+          return false;
+        }
+        if (!overdueInfo.isOverdue) return false;
       } else if (filter.view !== 'all') {
         if (todo.recurrence !== filter.view) {
           return false;
@@ -244,6 +255,7 @@ export const App: React.FC = () => {
           todos={todos} 
           completedTodayCount={completedTodayCount}
           onSelectDueTodayView={() => setFilter(f => ({ ...f, view: 'due_today', status: 'active' }))}
+          onSelectOverdueView={() => setFilter(f => ({ ...f, view: 'overdue', status: 'active' }))}
           onSelectMonthlyView={() => setFilter(f => ({ ...f, view: 'monthly', status: 'all' }))}
         />
 
@@ -253,6 +265,7 @@ export const App: React.FC = () => {
           onChangeFilter={setFilter}
           activeCounts={activeCounts}
           dueTodayCount={dueTodayTasks.length}
+          overdueCount={overdueTasks.length}
         />
 
         {/* Task Cards Section */}
@@ -264,11 +277,15 @@ export const App: React.FC = () => {
             <h3 className="text-lg font-bold text-slate-200">
               {filter.view === 'due_today' 
                 ? 'All caught up for today!' 
+                : filter.view === 'overdue'
+                ? 'No overdue tasks!'
                 : 'No tasks in this view'}
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-slate-400 max-w-sm mx-auto">
               {filter.view === 'due_today'
                 ? 'No pending items need action today. Switch tabs to see upcoming weekly, monthly, or all tasks.'
+                : filter.view === 'overdue'
+                ? 'Great job! You have no missed deadlines or overdue tasks.'
                 : filter.status === 'completed'
                 ? 'No completed tasks yet in this view. Finish a task and check the box!'
                 : 'No tasks match your active filters. Click Add Task to create one!'}

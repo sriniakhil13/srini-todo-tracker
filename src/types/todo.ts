@@ -37,7 +37,7 @@ export interface TodoItem {
   updatedAt: string;
 }
 
-export type ViewFilter = 'due_today' | 'all' | RecurrenceType;
+export type ViewFilter = 'due_today' | 'overdue' | 'all' | RecurrenceType;
 
 export interface FilterState {
   view: ViewFilter;
