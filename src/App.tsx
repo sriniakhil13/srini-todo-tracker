@@ -8,12 +8,13 @@ import { AddTaskModal } from './components/AddTaskModal';
 import { EditTaskModal } from './components/EditTaskModal';
 import { HistoryModal } from './components/HistoryModal';
 import { TodoItem, FilterState, ViewFilter } from './types/todo';
-import { loadTodos, saveTodos } from './utils/storage';
+import { loadTodos, saveTodos, loadCategories, saveCategories } from './utils/storage';
 import { getCurrentPeriodKey, getDueTodayInfo, getOverdueInfo } from './utils/dateUtils';
 import { Plus, CheckSquare, Zap, Sparkles } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<TodoItem[]>(() => loadTodos());
+  const [categories, setCategories] = useState<string[]>(() => loadCategories());
   
   // Default view: 'due_today' for immediate single-look efficiency!
   const [filter, setFilter] = useState<FilterState>({
@@ -31,6 +32,16 @@ export const App: React.FC = () => {
   useEffect(() => {
     saveTodos(todos);
   }, [todos]);
+
+  useEffect(() => {
+    saveCategories(categories);
+  }, [categories]);
+
+  const handleAddCategory = (newCat: string) => {
+    if (!categories.includes(newCat)) {
+      setCategories((prev) => [...prev, newCat]);
+    }
+  };
 
   // Tasks due today
   const dueTodayTasks = useMemo(() => {
@@ -262,6 +273,7 @@ export const App: React.FC = () => {
         {/* Filter Bar (Tabs with Due Today front & center, Category, Search) */}
         <FilterBar
           filter={filter}
+          categories={categories}
           onChangeFilter={setFilter}
           activeCounts={activeCounts}
           dueTodayCount={dueTodayTasks.length}
@@ -344,15 +356,19 @@ export const App: React.FC = () => {
       {/* Modals */}
       <AddTaskModal
         isOpen={isAddModalOpen}
+        categories={categories}
         onClose={() => setIsAddModalOpen(false)}
         onAdd={handleAddTask}
+        onAddCategory={handleAddCategory}
       />
 
       <EditTaskModal
         isOpen={Boolean(editingTodo)}
         todo={editingTodo}
+        categories={categories}
         onClose={() => setEditingTodo(null)}
         onSave={handleEditTask}
+        onAddCategory={handleAddCategory}
       />
 
       <HistoryModal

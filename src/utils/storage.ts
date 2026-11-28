@@ -2,6 +2,41 @@ import { TodoItem } from '../types/todo';
 import { getCurrentPeriodKey } from './dateUtils';
 
 const STORAGE_KEY = 'lifepulse_todos_v1';
+const CATEGORIES_STORAGE_KEY = 'lifepulse_categories_v1';
+
+export const DEFAULT_CATEGORIES: string[] = [
+  'Finance & Money',
+  'Bills & Utilities',
+  'Personal',
+  'Health & Habits',
+  'Work',
+  'General',
+];
+
+export function loadCategories(): string[] {
+  try {
+    const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(DEFAULT_CATEGORIES));
+      return DEFAULT_CATEGORIES;
+    }
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (err) {
+    console.error('Failed to load categories', err);
+  }
+  return DEFAULT_CATEGORIES;
+}
+
+export function saveCategories(categories: string[]): void {
+  try {
+    localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
+  } catch (err) {
+    console.error('Failed to save categories', err);
+  }
+}
 
 export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
   {
@@ -9,7 +44,7 @@ export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
     title: 'Equitas PowerMiles 1L Target for Diamond',
     description: 'Monthly spend target on credit card to unlock Diamond tier milestone points.',
     recurrence: 'monthly',
-    category: 'finance',
+    category: 'Finance & Money',
     priority: 'high',
     targetValue: '₹1,00,000',
     dueDate: 'End of month',
@@ -24,7 +59,7 @@ export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
     title: 'Pay Credit Card Bill',
     description: 'Clear statement balance in full before grace period deadline.',
     recurrence: 'monthly',
-    category: 'bills',
+    category: 'Bills & Utilities',
     priority: 'high',
     targetValue: 'Statement Balance',
     dueDate: '5th of month',
@@ -39,7 +74,7 @@ export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
     title: 'Message John / Follow up on proposal',
     description: 'Quick check-in via WhatsApp or email regarding next week timeline.',
     recurrence: 'once',
-    category: 'personal',
+    category: 'Personal',
     priority: 'medium',
     targetValue: '1 Message',
     dueDate: 'Today',
@@ -54,7 +89,7 @@ export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
     title: 'Weekly Financial & Expense Audit',
     description: 'Review bank transactions, subscriptions, and budget categories.',
     recurrence: 'weekly',
-    category: 'finance',
+    category: 'Finance & Money',
     priority: 'medium',
     targetValue: '30 mins',
     dueDate: 'Every Sunday',
@@ -69,9 +104,10 @@ export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
     title: 'Morning 45-min Workout & 3L Water',
     description: 'Maintain daily physical fitness and hydration streak.',
     recurrence: 'daily',
-    category: 'health',
+    category: 'Health & Habits',
     priority: 'medium',
     targetValue: '45 mins / 3L',
+    dueDate: 'Every Day',
     isCompleted: false,
     currentPeriodKey: getCurrentPeriodKey('daily'),
     completionHistory: [],
@@ -83,10 +119,10 @@ export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
     title: 'Annual Tax Filing & Investment Proofs',
     description: 'Submit 80C deductions, insurance receipts, and calculate tax rebate.',
     recurrence: 'yearly',
-    category: 'finance',
+    category: 'Finance & Money',
     priority: 'high',
     targetValue: 'Form 16 / ITR',
-    dueDate: 'July 31',
+    dueDate: '2026-07-31',
     isCompleted: false,
     currentPeriodKey: getCurrentPeriodKey('yearly'),
     completionHistory: [],
@@ -95,40 +131,48 @@ export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
   }
 ];
 
-/**
- * Normalizes tasks: if a task is recurring and the calendar period rolled over
- * (e.g. from last month to current month), automatically sets isCompleted=false
- * for the new period while retaining completionHistory.
- */
+// Helper to normalize legacy category keys
+const categoryMap: Record<string, string> = {
+  finance: 'Finance & Money',
+  bills: 'Bills & Utilities',
+  personal: 'Personal',
+  health: 'Health & Habits',
+  work: 'Work',
+  other: 'General',
+  learning: 'Learning',
+};
+
 export function normalizeRecurringTasks(tasks: TodoItem[]): TodoItem[] {
   return tasks.map((task) => {
-    if (task.recurrence === 'once') return task;
+    // Normalize category if it's an old legacy key
+    const normalizedCategory = categoryMap[task.category] || task.category;
+    let updatedTask = { ...task, category: normalizedCategory };
 
-    const actualCurrentKey = getCurrentPeriodKey(task.recurrence);
-    if (task.currentPeriodKey !== actualCurrentKey) {
-      // It's a new period!
-      // If it was marked completed in the old period, it's already in history or we add it
-      let history = [...(task.completionHistory || [])];
-      if (task.isCompleted && task.lastCompletedAt) {
-        const alreadyInHistory = history.some(h => h.periodKey === task.currentPeriodKey);
+    if (updatedTask.recurrence === 'once') return updatedTask;
+
+    const actualCurrentKey = getCurrentPeriodKey(updatedTask.recurrence);
+    if (updatedTask.currentPeriodKey !== actualCurrentKey) {
+      let history = [...(updatedTask.completionHistory || [])];
+      if (updatedTask.isCompleted && updatedTask.lastCompletedAt) {
+        const alreadyInHistory = history.some(h => h.periodKey === updatedTask.currentPeriodKey);
         if (!alreadyInHistory) {
           history.push({
-            periodKey: task.currentPeriodKey,
-            completedAt: task.lastCompletedAt
+            periodKey: updatedTask.currentPeriodKey,
+            completedAt: updatedTask.lastCompletedAt
           });
         }
       }
 
       return {
-        ...task,
+        ...updatedTask,
         currentPeriodKey: actualCurrentKey,
-        isCompleted: false, // Ready for the new period!
+        isCompleted: false,
         completionHistory: history,
         updatedAt: new Date().toISOString(),
       };
     }
 
-    return task;
+    return updatedTask;
   });
 }
 
@@ -163,7 +207,7 @@ export function exportTodosAsJSON(todos: TodoItem[]): void {
   const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(todos, null, 2));
   const downloadAnchor = document.createElement('a');
   downloadAnchor.setAttribute("href", dataStr);
-  downloadAnchor.setAttribute("download", `lifepulse-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  downloadAnchor.setAttribute("download", `taskpulse-backup-${new Date().toISOString().slice(0, 10)}.json`);
   document.body.appendChild(downloadAnchor);
   downloadAnchor.click();
   downloadAnchor.remove();

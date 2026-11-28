@@ -4,30 +4,40 @@ import {
   Repeat, 
   Calendar, 
   Target, 
-  Edit3 
+  Edit3,
+  Plus,
+  Check
 } from 'lucide-react';
 import { TodoItem, RecurrenceType, Category, Priority } from '../types/todo';
 
 interface EditTaskModalProps {
   todo: TodoItem | null;
+  categories: string[];
   isOpen: boolean;
   onClose: () => void;
   onSave: (updated: TodoItem) => void;
+  onAddCategory: (newCategory: string) => void;
 }
 
 export const EditTaskModal: React.FC<EditTaskModalProps> = ({ 
   todo, 
+  categories,
   isOpen, 
   onClose, 
-  onSave 
+  onSave,
+  onAddCategory
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [recurrence, setRecurrence] = useState<RecurrenceType>('monthly');
-  const [category, setCategory] = useState<Category>('finance');
+  const [category, setCategory] = useState<Category>(categories[0] || 'Finance & Money');
   const [priority, setPriority] = useState<Priority>('medium');
   const [targetValue, setTargetValue] = useState('');
   const [dueDate, setDueDate] = useState('');
+
+  // Category creation state
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
 
   useEffect(() => {
     if (todo) {
@@ -41,7 +51,40 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
     }
   }, [todo]);
 
+  // Adjust due date when recurrence switches in edit mode
+  const handleRecurrenceChange = (newRec: RecurrenceType) => {
+    setRecurrence(newRec);
+    if (newRec === 'monthly') {
+      if (!dueDate || dueDate === 'Today' || dueDate === 'Every Day' || dueDate.startsWith('Every ') || dueDate.includes('-')) {
+        setDueDate('End of month');
+      }
+    } else if (newRec === 'weekly') {
+      if (!dueDate || !dueDate.startsWith('Every ')) {
+        setDueDate('Every Sunday');
+      }
+    } else if (newRec === 'daily') {
+      setDueDate('Every Day');
+    } else if (newRec === 'once') {
+      setDueDate('Today');
+    } else if (newRec === 'yearly') {
+      if (!dueDate || !dueDate.includes('-')) {
+        setDueDate(new Date().toISOString().slice(0, 10));
+      }
+    }
+  };
+
   if (!isOpen || !todo) return null;
+
+  const handleCreateCategorySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+
+    onAddCategory(trimmed);
+    setCategory(trimmed);
+    setNewCategoryName('');
+    setIsCreatingCategory(false);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,6 +103,12 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
     });
 
     onClose();
+  };
+
+  const getOrdinal = (n: number) => {
+    const s = ["th", "st", "nd", "rd"];
+    const v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
   };
 
   return (
@@ -108,33 +157,85 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
               </label>
               <select
                 value={recurrence}
-                onChange={(e) => setRecurrence(e.target.value as RecurrenceType)}
+                onChange={(e) => handleRecurrenceChange(e.target.value as RecurrenceType)}
                 className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
               >
                 <option value="monthly">Monthly</option>
                 <option value="weekly">Weekly</option>
-                <option value="daily">Daily Habit</option>
-                <option value="yearly">Yearly Milestone</option>
+                <option value="daily">Daily</option>
+                <option value="yearly">Yearly</option>
                 <option value="once">One-Time / Today</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Category
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as Category)}
-                className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
-              >
-                <option value="finance">💳 Credit Card / Finance</option>
-                <option value="bills">🧾 Bills & Utilities</option>
-                <option value="personal">👤 Personal & Messages</option>
-                <option value="health">🏃 Health & Habits</option>
-                <option value="work">💼 Work & Career</option>
-                <option value="other">📌 Other</option>
-              </select>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-medium text-slate-300">
+                  Category
+                </label>
+                {!isCreatingCategory && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCreatingCategory(true)}
+                    className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-0.5"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>New Category</span>
+                  </button>
+                )}
+              </div>
+
+              {isCreatingCategory ? (
+                <div className="flex items-center gap-1.5 animate-in fade-in duration-150">
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="Category name..."
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleCreateCategorySubmit(e);
+                      } else if (e.key === 'Escape') {
+                        setIsCreatingCategory(false);
+                      }
+                    }}
+                    className="flex-1 bg-slate-950/80 border border-blue-500/70 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateCategorySubmit}
+                    className="p-1.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-white"
+                    title="Add"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCreatingCategory(false);
+                      setNewCategoryName('');
+                    }}
+                    className="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-400"
+                    title="Cancel"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                >
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
 
@@ -158,13 +259,71 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                 <Calendar className="w-3.5 h-3.5 text-blue-400" />
                 <span>Due / Reminder Period</span>
               </label>
-              <input
-                type="text"
-                placeholder="e.g. End of month"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-              />
+
+              {/* Monthly: Dropdown of day */}
+              {recurrence === 'monthly' && (
+                <select
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                >
+                  <option value="End of month">End of month (Last day)</option>
+                  {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                    <option key={day} value={`${getOrdinal(day)} of month`}>
+                      {getOrdinal(day)} of month
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {/* Weekly: Days of week */}
+              {recurrence === 'weekly' && (
+                <select
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                >
+                  <option value="Every Monday">Every Monday</option>
+                  <option value="Every Tuesday">Every Tuesday</option>
+                  <option value="Every Wednesday">Every Wednesday</option>
+                  <option value="Every Thursday">Every Thursday</option>
+                  <option value="Every Friday">Every Friday</option>
+                  <option value="Every Saturday">Every Saturday</option>
+                  <option value="Every Sunday">Every Sunday</option>
+                </select>
+              )}
+
+              {/* Yearly: Direct date picker */}
+              {recurrence === 'yearly' && (
+                <input
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                />
+              )}
+
+              {/* One-Time: Disabled showing Today */}
+              {recurrence === 'once' && (
+                <input
+                  type="text"
+                  value="Today"
+                  disabled
+                  readOnly
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-400 cursor-not-allowed opacity-80"
+                />
+              )}
+
+              {/* Daily: Disabled showing Every Day */}
+              {recurrence === 'daily' && (
+                <input
+                  type="text"
+                  value="Every Day"
+                  disabled
+                  readOnly
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-400 cursor-not-allowed opacity-80"
+                />
+              )}
             </div>
           </div>
 

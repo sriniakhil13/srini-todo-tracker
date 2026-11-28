@@ -95,20 +95,23 @@ export const TodoCard: React.FC<TodoCardProps> = ({
 
   // Category Icon helper
   const getCategoryMeta = (cat: Category) => {
-    switch (cat) {
-      case 'finance':
-        return { label: 'Credit Card / Finance', icon: <CreditCard className="w-3.5 h-3.5 text-blue-400" /> };
-      case 'bills':
-        return { label: 'Bills & Utilities', icon: <Receipt className="w-3.5 h-3.5 text-amber-400" /> };
-      case 'work':
-        return { label: 'Work', icon: <Briefcase className="w-3.5 h-3.5 text-purple-400" /> };
-      case 'health':
-        return { label: 'Health & Fitness', icon: <Heart className="w-3.5 h-3.5 text-rose-400" /> };
-      case 'personal':
-        return { label: 'Personal & Contacts', icon: <User className="w-3.5 h-3.5 text-teal-400" /> };
-      default:
-        return { label: 'General', icon: <Tag className="w-3.5 h-3.5 text-slate-400" /> };
+    const lower = (cat || '').toLowerCase();
+    if (lower.includes('finance') || lower.includes('money') || lower.includes('card')) {
+      return { label: cat, icon: <CreditCard className="w-3.5 h-3.5 text-blue-400" /> };
     }
+    if (lower.includes('bill') || lower.includes('utility')) {
+      return { label: cat, icon: <Receipt className="w-3.5 h-3.5 text-amber-400" /> };
+    }
+    if (lower.includes('work') || lower.includes('career') || lower.includes('office')) {
+      return { label: cat, icon: <Briefcase className="w-3.5 h-3.5 text-purple-400" /> };
+    }
+    if (lower.includes('health') || lower.includes('fitness') || lower.includes('habit')) {
+      return { label: cat, icon: <Heart className="w-3.5 h-3.5 text-rose-400" /> };
+    }
+    if (lower.includes('personal') || lower.includes('message')) {
+      return { label: cat, icon: <User className="w-3.5 h-3.5 text-teal-400" /> };
+    }
+    return { label: cat, icon: <Tag className="w-3.5 h-3.5 text-slate-400" /> };
   };
 
   const catMeta = getCategoryMeta(todo.category);

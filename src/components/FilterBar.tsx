@@ -13,11 +13,13 @@ import {
   User, 
   X,
   Zap,
-  AlertTriangle
+  AlertTriangle,
+  Tag
 } from 'lucide-react';
 
 interface FilterBarProps {
   filter: FilterState;
+  categories: string[];
   onChangeFilter: (updater: (prev: FilterState) => FilterState) => void;
   activeCounts: Record<string, number>;
   dueTodayCount: number;
@@ -26,6 +28,7 @@ interface FilterBarProps {
 
 export const FilterBar: React.FC<FilterBarProps> = ({ 
   filter, 
+  categories,
   onChangeFilter,
   activeCounts,
   dueTodayCount,
@@ -57,13 +60,33 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     { id: 'once', label: 'One-Time', badgeType: 'default' },
   ];
 
-  const categoryOptions: Array<{ id: 'all' | Category; label: string; icon?: React.ReactNode }> = [
-    { id: 'all', label: 'All Categories' },
-    { id: 'finance', label: 'Finance & Money', icon: <CreditCard className="w-3.5 h-3.5" /> },
-    { id: 'bills', label: 'Bills & Utilities', icon: <Receipt className="w-3.5 h-3.5" /> },
-    { id: 'personal', label: 'Personal & Messages', icon: <User className="w-3.5 h-3.5" /> },
-    { id: 'health', label: 'Health & Habits', icon: <Heart className="w-3.5 h-3.5" /> },
-    { id: 'work', label: 'Work', icon: <Briefcase className="w-3.5 h-3.5" /> },
+  const getCategoryIcon = (name: string) => {
+    const lower = name.toLowerCase();
+    if (lower.includes('finance') || lower.includes('money') || lower.includes('card')) {
+      return <CreditCard className="w-3.5 h-3.5" />;
+    }
+    if (lower.includes('bill') || lower.includes('utility')) {
+      return <Receipt className="w-3.5 h-3.5" />;
+    }
+    if (lower.includes('work') || lower.includes('career') || lower.includes('office')) {
+      return <Briefcase className="w-3.5 h-3.5" />;
+    }
+    if (lower.includes('health') || lower.includes('fitness') || lower.includes('habit')) {
+      return <Heart className="w-3.5 h-3.5" />;
+    }
+    if (lower.includes('personal') || lower.includes('message')) {
+      return <User className="w-3.5 h-3.5" />;
+    }
+    return <Tag className="w-3.5 h-3.5" />;
+  };
+
+  const categoryOptions = [
+    { id: 'all', label: 'All Categories', icon: undefined },
+    ...categories.map(cat => ({
+      id: cat,
+      label: cat,
+      icon: getCategoryIcon(cat)
+    }))
   ];
 
   return (

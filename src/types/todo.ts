@@ -1,13 +1,6 @@
 export type RecurrenceType = 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
-export type Category = 
-  | 'finance'
-  | 'bills'
-  | 'work'
-  | 'personal'
-  | 'health'
-  | 'learning'
-  | 'other';
+export type Category = string;
 
 export type Priority = 'low' | 'medium' | 'high';
 
