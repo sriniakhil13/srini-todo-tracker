@@ -37,21 +37,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   const viewOptions: Array<{ 
     id: ViewFilter; 
     label: string; 
-    icon?: React.ReactNode; 
     badgeType?: 'amber' | 'rose' | 'default';
   }> = [
-    { 
-      id: 'due_today', 
-      label: 'Due Today', 
-      icon: <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />, 
-      badgeType: 'amber' 
-    },
-    { 
-      id: 'overdue', 
-      label: 'Overdue', 
-      icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />, 
-      badgeType: 'rose' 
-    },
+    { id: 'due_today', label: 'Due Today', badgeType: 'amber' },
+    { id: 'overdue', label: 'Overdue', badgeType: 'rose' },
     { id: 'all', label: 'All Tasks', badgeType: 'default' },
     { id: 'monthly', label: 'Monthly', badgeType: 'default' },
     { id: 'weekly', label: 'Weekly', badgeType: 'default' },
@@ -59,6 +48,22 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     { id: 'yearly', label: 'Yearly', badgeType: 'default' },
     { id: 'once', label: 'One-Time', badgeType: 'default' },
   ];
+
+  const renderTabIcon = (id: ViewFilter, isSelected: boolean) => {
+    if (id === 'due_today') {
+      if (isSelected) {
+        return <Zap className="w-3.5 h-3.5 fill-slate-950 text-slate-950 stroke-[2.5]" />;
+      }
+      return <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-600 dark:text-amber-400 stroke-[2]" />;
+    }
+    if (id === 'overdue') {
+      if (isSelected) {
+        return <AlertTriangle className="w-3.5 h-3.5 text-white stroke-[2.5]" />;
+      }
+      return <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 stroke-[2.5]" />;
+    }
+    return null;
+  };
 
   const getCategoryIcon = (name: string) => {
     const lower = name.toLowerCase();
@@ -108,15 +113,17 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               if (opt.badgeType === 'amber') {
                 tabClasses = 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/25';
               } else if (opt.badgeType === 'rose') {
-                tabClasses = 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/25';
+                tabClasses = 'bg-rose-600 text-white font-bold shadow-md shadow-rose-600/25';
               } else {
                 tabClasses = 'bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-bold shadow-sm';
               }
             } else {
-              if (opt.id === 'overdue' && count > 0) {
-                tabClasses = 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20';
+              if (opt.id === 'overdue') {
+                tabClasses = count > 0 
+                  ? 'text-rose-700 dark:text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400';
               } else if (opt.id === 'due_today') {
-                tabClasses = 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20';
+                tabClasses = 'text-amber-800 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 font-semibold';
               }
             }
 
@@ -126,7 +133,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 onClick={() => onChangeFilter(f => ({ ...f, view: opt.id }))}
                 className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${tabClasses}`}
               >
-                {opt.icon}
+                {renderTabIcon(opt.id, isSelected)}
                 <span>{opt.label}</span>
                 {count > 0 && (
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
@@ -137,10 +144,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                         ? 'bg-white/30 text-white'
                         : 'bg-white/20 dark:bg-slate-950/20'
                       : opt.id === 'overdue'
-                      ? 'bg-rose-500/30 text-rose-600 dark:text-rose-300'
+                      ? 'bg-rose-600 text-white shadow-sm'
                       : opt.id === 'due_today'
-                      ? 'bg-amber-500/30 text-amber-600 dark:text-amber-300'
-                      : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      ? 'bg-amber-500 text-slate-950 shadow-sm'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}>
                     {count}
                   </span>

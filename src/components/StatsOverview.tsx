@@ -45,19 +45,19 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
         className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 dark:bg-amber-500/10 border border-amber-500/30 hover:border-amber-500/60 dark:border-amber-500/25 dark:hover:border-amber-500/50 backdrop-blur-xl relative overflow-hidden group cursor-pointer transition-all shadow-sm hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-0.5"
       >
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 fill-amber-500 dark:fill-amber-400" />
+          <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-700 dark:text-amber-400 stroke-[2.5]" />
             <span>Due Today</span>
           </span>
-          <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Zap className="w-4 h-4 fill-current" />
+          <div className="w-8 h-8 rounded-xl bg-amber-500/25 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
+            <Zap className="w-4 h-4 fill-amber-500 dark:fill-amber-400 text-amber-700 dark:text-amber-300 stroke-[2]" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline gap-2">
-          <span className="font-heading text-3xl sm:text-4xl font-extrabold text-amber-600 dark:text-amber-300 tracking-tight">
+          <span className="font-heading text-3xl sm:text-4xl font-extrabold text-amber-700 dark:text-amber-300 tracking-tight">
             {dueTodayCount}
           </span>
-          <span className="text-xs text-amber-700 dark:text-amber-400/90 font-medium">
+          <span className="text-xs text-amber-800 dark:text-amber-400/90 font-semibold">
             needs action
           </span>
         </div>
@@ -77,28 +77,28 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
         }`}
       >
         <div className="flex items-center justify-between">
-          <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 ${
-            overdueCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
+          <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+            overdueCount > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
           }`}>
-            <AlertTriangle className={`w-3.5 h-3.5 ${overdueCount > 0 ? 'text-rose-500' : 'text-slate-400 dark:text-slate-500'}`} />
+            <AlertTriangle className={`w-3.5 h-3.5 stroke-[2.5] ${overdueCount > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-400 dark:text-slate-500'}`} />
             <span>Overdue</span>
           </span>
           <div className={`w-8 h-8 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${
             overdueCount > 0
-              ? 'bg-rose-500/20 text-rose-500'
+              ? 'bg-rose-500 text-white shadow-xs'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
           }`}>
-            <AlertTriangle className="w-4 h-4" />
+            <AlertTriangle className="w-4 h-4 stroke-[2.5]" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline gap-2">
           <span className={`font-heading text-3xl sm:text-4xl font-extrabold tracking-tight ${
-            overdueCount > 0 ? 'text-rose-600 dark:text-rose-300' : 'text-slate-900 dark:text-white'
+            overdueCount > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-slate-900 dark:text-white'
           }`}>
             {overdueCount}
           </span>
           <span className={`text-xs font-semibold ${
-            overdueCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
+            overdueCount > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
           }`}>
             {overdueCount === 0 ? 'all caught up' : 'past deadline'}
           </span>
@@ -107,7 +107,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           {overdueCount > 0 ? 'Immediate catch-up needed' : 'No missed deadlines'}
         </p>
         <div className={`absolute bottom-0 left-0 right-0 h-1 ${
-          overdueCount > 0 ? 'bg-rose-500' : 'bg-slate-300 dark:bg-slate-800'
+          overdueCount > 0 ? 'bg-rose-600' : 'bg-slate-300 dark:bg-slate-800'
         }`} />
       </div>
 
