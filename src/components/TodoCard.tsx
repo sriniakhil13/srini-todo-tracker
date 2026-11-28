@@ -11,15 +11,15 @@ import {
   Heart, 
   User, 
   Tag, 
-  MoreVertical, 
   Edit3, 
   Trash2, 
   History,
   RotateCcw,
-  Sparkles
+  Sparkles,
+  Zap
 } from 'lucide-react';
 import { TodoItem, RecurrenceType, Category } from '../types/todo';
-import { formatPeriodLabel, formatDateFriendly } from '../utils/dateUtils';
+import { formatPeriodLabel, formatDateFriendly, getDueTodayInfo } from '../utils/dateUtils';
 
 interface TodoCardProps {
   todo: TodoItem;
@@ -38,8 +38,6 @@ export const TodoCard: React.FC<TodoCardProps> = ({
   onViewHistory,
   onResetCycle,
 }) => {
-  const [menuOpen, setMenuOpen] = React.useState(false);
-
   const handleCheckboxClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     
@@ -91,6 +89,7 @@ export const TodoCard: React.FC<TodoCardProps> = ({
 
   const recMeta = recurrenceStyles[todo.recurrence] || recurrenceStyles.once;
   const periodDisplay = formatPeriodLabel(todo.recurrence, todo.currentPeriodKey);
+  const dueInfo = getDueTodayInfo(todo);
 
   // Category Icon helper
   const getCategoryMeta = (cat: Category) => {
@@ -118,6 +117,8 @@ export const TodoCard: React.FC<TodoCardProps> = ({
       className={`group relative rounded-2xl p-5 sm:p-6 transition-all duration-300 border ${
         todo.isCompleted 
           ? 'bg-slate-900/40 border-slate-800/60 opacity-85' 
+          : dueInfo.isDue
+          ? 'bg-slate-900/90 border-amber-500/40 shadow-xl shadow-amber-500/5 hover:border-amber-500/70'
           : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 hover:shadow-xl hover:shadow-blue-900/10'
       }`}
     >
@@ -129,6 +130,8 @@ export const TodoCard: React.FC<TodoCardProps> = ({
           className={`relative flex-shrink-0 mt-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 flex items-center justify-center transition-all duration-200 ${
             todo.isCompleted
               ? 'bg-emerald-500 border-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30 ring-2 ring-emerald-500/20'
+              : dueInfo.isDue
+              ? 'border-amber-500/80 hover:border-amber-400 bg-amber-500/10 hover:bg-amber-500/20 ring-1 ring-amber-500/30'
               : 'border-slate-600 hover:border-blue-400 bg-slate-950/60 hover:bg-blue-500/10'
           }`}
         >
@@ -141,6 +144,17 @@ export const TodoCard: React.FC<TodoCardProps> = ({
         <div className="flex-1 min-w-0">
           {/* Top Badges Row */}
           <div className="flex flex-wrap items-center gap-2 mb-2">
+            {/* Due Today Badge if active & due today */}
+            {dueInfo.isDue && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30">
+                <Zap className="w-3 h-3 fill-slate-950" />
+                <span>Due Today</span>
+                {dueInfo.reason && (
+                  <span className="opacity-80 font-medium">({dueInfo.reason})</span>
+                )}
+              </span>
+            )}
+
             {/* Recurrence Pill */}
             <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${recMeta.bg} ${recMeta.text}`}>
               <Repeat className="w-3 h-3" />

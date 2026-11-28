@@ -1,22 +1,25 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Navbar } from './components/Navbar';
 import { StatsOverview } from './components/StatsOverview';
+import { DueTodayBanner } from './components/DueTodayBanner';
 import { FilterBar } from './components/FilterBar';
 import { TodoCard } from './components/TodoCard';
 import { AddTaskModal } from './components/AddTaskModal';
 import { EditTaskModal } from './components/EditTaskModal';
 import { HistoryModal } from './components/HistoryModal';
-import { TodoItem, FilterState, RecurrenceType } from './types/todo';
+import { TodoItem, FilterState, ViewFilter } from './types/todo';
 import { loadTodos, saveTodos } from './utils/storage';
-import { getCurrentPeriodKey } from './utils/dateUtils';
-import { Plus, CheckSquare, Sparkles } from 'lucide-react';
+import { getCurrentPeriodKey, getDueTodayInfo } from './utils/dateUtils';
+import { Plus, CheckSquare, Zap, Sparkles } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<TodoItem[]>(() => loadTodos());
+  
+  // Default view: 'due_today' for immediate single-look efficiency!
   const [filter, setFilter] = useState<FilterState>({
-    recurrence: 'all',
+    view: 'due_today',
     category: 'all',
-    status: 'active', // default to active tasks for immediate action!
+    status: 'active', // default to active tasks for immediate action
     searchQuery: '',
   });
 
@@ -28,6 +31,20 @@ export const App: React.FC = () => {
   useEffect(() => {
     saveTodos(todos);
   }, [todos]);
+
+  // Tasks due today
+  const dueTodayTasks = useMemo(() => {
+    return todos.filter((t) => getDueTodayInfo(t).isDue);
+  }, [todos]);
+
+  // Completed today count
+  const todayKey = getCurrentPeriodKey('daily');
+  const completedTodayCount = useMemo(() => {
+    return todos.filter((t) => {
+      if (!t.isCompleted || !t.lastCompletedAt) return false;
+      return t.lastCompletedAt.startsWith(todayKey);
+    }).length;
+  }, [todos, todayKey]);
 
   // Handle Complete Toggle
   const handleToggleComplete = (id: string) => {
@@ -128,9 +145,24 @@ export const App: React.FC = () => {
   // Filtered Todos
   const filteredTodos = useMemo(() => {
     return todos.filter((todo) => {
-      // Recurrence filter
-      if (filter.recurrence !== 'all' && todo.recurrence !== filter.recurrence) {
-        return false;
+      // View Filter
+      if (filter.view === 'due_today') {
+        const dueInfo = getDueTodayInfo(todo);
+        // In due_today view: show pending due today, or if status is completed, show what was completed today
+        if (filter.status === 'completed') {
+          const completedToday = todo.isCompleted && todo.lastCompletedAt?.startsWith(todayKey);
+          if (!completedToday) return false;
+        } else if (filter.status === 'active') {
+          if (!dueInfo.isDue) return false;
+        } else {
+          // 'all'
+          const completedToday = todo.isCompleted && todo.lastCompletedAt?.startsWith(todayKey);
+          if (!dueInfo.isDue && !completedToday) return false;
+        }
+      } else if (filter.view !== 'all') {
+        if (todo.recurrence !== filter.view) {
+          return false;
+        }
       }
 
       // Category filter
@@ -159,7 +191,7 @@ export const App: React.FC = () => {
 
       return true;
     });
-  }, [todos, filter]);
+  }, [todos, filter, todayKey]);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-blue-600/30">
@@ -173,11 +205,19 @@ export const App: React.FC = () => {
       {/* Main Container */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Welcome & Context Banner */}
-        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Todo & Goal Orbit
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Todo & Target Orbit
+              </h1>
+              {filter.view === 'due_today' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950">
+                  <Zap className="w-3 h-3 fill-slate-950" />
+                  Due Today Focus
+                </span>
+              )}
+            </div>
             <p className="mt-1 text-sm text-slate-400">
               Track daily habits, weekly targets, credit card spend milestones & recurring bills.
             </p>
@@ -191,14 +231,26 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {/* Crisp Metric Cards */}
-        <StatsOverview todos={todos} />
+        {/* Due Today Spotlight Banner */}
+        <DueTodayBanner
+          dueTasks={dueTodayTasks}
+          completedTodayCount={completedTodayCount}
+          currentView={filter.view}
+          onSelectDueTodayView={() => setFilter(f => ({ ...f, view: 'due_today', status: 'active' }))}
+        />
 
-        {/* Filter Bar (Tabs, Category, Search) */}
+        {/* Crisp Metric Cards */}
+        <StatsOverview 
+          todos={todos} 
+          onSelectDueTodayView={() => setFilter(f => ({ ...f, view: 'due_today', status: 'active' }))}
+        />
+
+        {/* Filter Bar (Tabs with Due Today front & center, Category, Search) */}
         <FilterBar
           filter={filter}
           onChangeFilter={setFilter}
           activeCounts={activeCounts}
+          dueTodayCount={dueTodayTasks.length}
         />
 
         {/* Task Cards Section */}
@@ -207,13 +259,27 @@ export const App: React.FC = () => {
             <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center mb-4">
               <CheckSquare className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-bold text-slate-200">No tasks in this view</h3>
+            <h3 className="text-lg font-bold text-slate-200">
+              {filter.view === 'due_today' 
+                ? 'All caught up for today!' 
+                : 'No tasks in this view'}
+            </h3>
             <p className="mt-1 text-xs sm:text-sm text-slate-400 max-w-sm mx-auto">
-              {filter.status === 'completed'
-                ? 'No completed tasks yet. Finish a task and check the box!'
-                : 'All clear or no tasks match your active filters. Click Add Task to create one!'}
+              {filter.view === 'due_today'
+                ? 'No pending items need action today. Switch tabs to see upcoming weekly, monthly, or all tasks.'
+                : filter.status === 'completed'
+                ? 'No completed tasks yet in this view. Finish a task and check the box!'
+                : 'No tasks match your active filters. Click Add Task to create one!'}
             </p>
-            <div className="mt-5">
+            <div className="mt-5 flex items-center justify-center gap-3">
+              {filter.view === 'due_today' && (
+                <button
+                  onClick={() => setFilter(f => ({ ...f, view: 'all' }))}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition-all"
+                >
+                  View All Tasks
+                </button>
+              )}
               <button
                 onClick={() => setIsAddModalOpen(true)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md transition-all"
@@ -253,7 +319,7 @@ export const App: React.FC = () => {
 
       {/* Footer */}
       <footer className="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
-        <p>LifePulse • Continuous habit & target tracking with cycle rollover</p>
+        <p>TaskPulse • Continuous habit & target tracking with cycle rollover</p>
       </footer>
 
       {/* Modals */}

@@ -25,7 +25,7 @@ export interface TodoItem {
   category: Category;
   priority: Priority;
   targetValue?: string; // e.g. "₹1,00,000" or "4 sessions"
-  dueDate?: string; // YYYY-MM-DD or specific day
+  dueDate?: string; // YYYY-MM-DD, specific day, or descriptive like "End of month"
   
   // Status tracking
   isCompleted: boolean;
@@ -37,8 +37,10 @@ export interface TodoItem {
   updatedAt: string;
 }
 
+export type ViewFilter = 'due_today' | 'all' | RecurrenceType;
+
 export interface FilterState {
-  recurrence: 'all' | RecurrenceType;
+  view: ViewFilter;
   category: 'all' | Category;
   status: 'all' | 'active' | 'completed';
   searchQuery: string;

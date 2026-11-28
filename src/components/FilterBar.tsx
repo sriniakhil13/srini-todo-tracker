@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   FilterState, 
-  RecurrenceType, 
+  ViewFilter, 
   Category 
 } from '../types/todo';
 import { 
@@ -11,27 +11,36 @@ import {
   Briefcase, 
   Heart, 
   User, 
-  X
+  X,
+  Zap
 } from 'lucide-react';
 
 interface FilterBarProps {
   filter: FilterState;
   onChangeFilter: (updater: (prev: FilterState) => FilterState) => void;
   activeCounts: Record<string, number>;
+  dueTodayCount: number;
 }
 
 export const FilterBar: React.FC<FilterBarProps> = ({ 
   filter, 
   onChangeFilter,
-  activeCounts
+  activeCounts,
+  dueTodayCount
 }) => {
-  const recurrenceOptions: Array<{ id: 'all' | RecurrenceType; label: string }> = [
-    { id: 'all', label: 'All' },
+  const viewOptions: Array<{ id: ViewFilter; label: string; icon?: React.ReactNode; isSpecial?: boolean }> = [
+    { 
+      id: 'due_today', 
+      label: 'Due Today', 
+      icon: <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400 animate-pulse" />, 
+      isSpecial: true 
+    },
+    { id: 'all', label: 'All Tasks' },
     { id: 'monthly', label: 'Monthly' },
     { id: 'weekly', label: 'Weekly' },
     { id: 'daily', label: 'Daily' },
     { id: 'yearly', label: 'Yearly' },
-    { id: 'once', label: 'One-Time / Today' },
+    { id: 'once', label: 'One-Time' },
   ];
 
   const categoryOptions: Array<{ id: 'all' | Category; label: string; icon?: React.ReactNode }> = [
@@ -45,27 +54,43 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
   return (
     <div className="space-y-3 sm:space-y-4 mb-6">
-      {/* Top Filter Row: Recurrence Tabs & Search */}
+      {/* Top Filter Row: View Tabs & Search */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Recurrence Period Tabs (Horizontal Scrollable on Mobile) */}
+        {/* Recurrence / View Period Tabs */}
         <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-x-auto no-scrollbar scroll-smooth">
-          {recurrenceOptions.map((opt) => {
-            const count = activeCounts[opt.id] ?? 0;
-            const isSelected = filter.recurrence === opt.id;
+          {viewOptions.map((opt) => {
+            const isSelected = filter.view === opt.id;
+            const count = opt.id === 'due_today' 
+              ? dueTodayCount 
+              : opt.id === 'all' 
+              ? activeCounts.all 
+              : activeCounts[opt.id] ?? 0;
+
             return (
               <button
                 key={opt.id}
-                onClick={() => onChangeFilter(f => ({ ...f, recurrence: opt.id }))}
+                onClick={() => onChangeFilter(f => ({ ...f, view: opt.id }))}
                 className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                   isSelected
-                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    ? opt.isSpecial
+                      ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/30'
+                      : 'bg-blue-600 text-white shadow-sm shadow-blue-500/30'
+                    : opt.isSpecial
+                      ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                 }`}
               >
+                {opt.icon}
                 <span>{opt.label}</span>
                 {count > 0 && (
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
+                    isSelected
+                      ? opt.isSpecial 
+                        ? 'bg-slate-950 text-amber-400' 
+                        : 'bg-white/20 text-white'
+                      : opt.isSpecial
+                        ? 'bg-amber-500/30 text-amber-300'
+                        : 'bg-slate-800 text-slate-400'
                   }`}>
                     {count}
                   </span>
@@ -110,7 +135,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              {st === 'active' ? 'To Do (Active)' : st}
+              {st === 'active' ? 'To Do (Pending)' : st}
             </button>
           ))}
         </div>
