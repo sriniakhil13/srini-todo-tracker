@@ -10,11 +10,13 @@ import { HistoryModal } from './components/HistoryModal';
 import { TodoItem, FilterState } from './types/todo';
 import { loadTodos, saveTodos, loadCategories, saveCategories } from './utils/storage';
 import { getCurrentPeriodKey, getDueTodayInfo, getOverdueInfo } from './utils/dateUtils';
+import { fetchFromCloud, saveToCloud, SyncState } from './utils/cloudSync';
 import { Plus, CheckSquare, Zap } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<TodoItem[]>(() => loadTodos());
   const [categories, setCategories] = useState<string[]>(() => loadCategories());
+  const [syncState, setSyncState] = useState<SyncState>('local_only');
   
   // Theme state (Dark / Light)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -35,6 +37,21 @@ export const App: React.FC = () => {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
 
+  // Initial cloud fetch from Netlify Blobs
+  useEffect(() => {
+    fetchFromCloud().then((cloudData) => {
+      if (cloudData) {
+        if (Array.isArray(cloudData.todos) && cloudData.todos.length > 0) {
+          setTodos(cloudData.todos);
+        }
+        if (Array.isArray(cloudData.categories) && cloudData.categories.length > 0) {
+          setCategories(cloudData.categories);
+        }
+        setSyncState('synced');
+      }
+    });
+  }, []);
+
   // Default view: 'due_today' for immediate single-look efficiency!
   const [filter, setFilter] = useState<FilterState>({
     view: 'due_today',
@@ -47,15 +64,12 @@ export const App: React.FC = () => {
   const [editingTodo, setEditingTodo] = useState<TodoItem | null>(null);
   const [historyTodo, setHistoryTodo] = useState<TodoItem | null>(null);
 
-  // Sync todos to localStorage
+  // Sync to local storage & Netlify Blobs cloud
   useEffect(() => {
     saveTodos(todos);
-  }, [todos]);
-
-  // Sync categories to localStorage
-  useEffect(() => {
     saveCategories(categories);
-  }, [categories]);
+    saveToCloud(todos, categories, setSyncState);
+  }, [todos, categories]);
 
   const handleAddCategory = (newCat: string) => {
     if (!categories.includes(newCat)) {
@@ -237,6 +251,7 @@ export const App: React.FC = () => {
       <Navbar
         todos={todos}
         theme={theme}
+        syncState={syncState}
         onToggleTheme={toggleTheme}
         onOpenAddModal={() => setIsAddModalOpen(true)}
         onImportTodos={handleImportTodos}

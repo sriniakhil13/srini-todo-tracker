@@ -7,14 +7,18 @@ import {
   Calendar,
   Sun,
   Moon,
-  Sparkles
+  Cloud,
+  CloudCheck,
+  CloudOff
 } from 'lucide-react';
 import { exportTodosAsJSON } from '../utils/storage';
 import { TodoItem } from '../types/todo';
+import { SyncState } from '../utils/cloudSync';
 
 interface NavbarProps {
   todos: TodoItem[];
   theme: 'dark' | 'light';
+  syncState: SyncState;
   onToggleTheme: () => void;
   onOpenAddModal: () => void;
   onImportTodos: (imported: TodoItem[]) => void;
@@ -23,6 +27,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ 
   todos, 
   theme,
+  syncState,
   onToggleTheme,
   onOpenAddModal, 
   onImportTodos 
@@ -85,10 +90,41 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Date, Theme Toggle & Actions */}
+        {/* Date, Cloud Sync, Theme Toggle & Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* Cloud Sync Status Indicator */}
+          {syncState === 'synced' && (
+            <div 
+              title="Synced with Netlify Cloud Storage (Blobs)"
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold shadow-xs"
+            >
+              <CloudCheck className="w-3.5 h-3.5" />
+              <span>Cloud Synced</span>
+            </div>
+          )}
+
+          {syncState === 'syncing' && (
+            <div 
+              title="Saving to Netlify Cloud Storage..."
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-semibold shadow-xs animate-pulse"
+            >
+              <Cloud className="w-3.5 h-3.5" />
+              <span>Syncing...</span>
+            </div>
+          )}
+
+          {syncState === 'local_only' && (
+            <div 
+              title="Saved locally in your browser (Cloud sync active when hosted on Netlify)"
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 text-xs font-medium"
+            >
+              <CloudOff className="w-3.5 h-3.5" />
+              <span>Local Storage</span>
+            </div>
+          )}
+
           {/* Current Date Badge */}
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-white/[0.08] text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
+          <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-white/[0.08] text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
             <Calendar className="w-3.5 h-3.5 text-amber-500" />
             <span>{todayFormatted}</span>
           </div>
