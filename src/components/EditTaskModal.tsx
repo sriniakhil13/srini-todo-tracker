@@ -112,24 +112,24 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
       <div 
-        className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-lg bg-white dark:bg-[#0c0f19] border border-slate-200 dark:border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl overflow-y-auto max-h-[90vh] transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-sm">
               <Edit3 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">Edit Task</h2>
-              <p className="text-xs text-slate-400">Update details, recurrence, or target</p>
+              <h2 className="font-heading text-xl font-bold text-slate-900 dark:text-white">Edit Task</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Update details, recurrence, or target</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -137,28 +137,28 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Task Title <span className="text-rose-400">*</span>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Task Title <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1">
-                <Repeat className="w-3.5 h-3.5 text-indigo-400" />
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1">
+                <Repeat className="w-3.5 h-3.5 text-indigo-500" />
                 <span>Recurrence Frequency</span>
               </label>
               <select
                 value={recurrence}
                 onChange={(e) => handleRecurrenceChange(e.target.value as RecurrenceType)}
-                className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 font-medium"
               >
                 <option value="monthly">Monthly</option>
                 <option value="weekly">Weekly</option>
@@ -170,14 +170,14 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-slate-300">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Category
                 </label>
                 {!isCreatingCategory && (
                   <button
                     type="button"
                     onClick={() => setIsCreatingCategory(true)}
-                    className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-0.5"
+                    className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 flex items-center gap-0.5"
                   >
                     <Plus className="w-3 h-3" />
                     <span>New Category</span>
@@ -201,15 +201,15 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                         setIsCreatingCategory(false);
                       }
                     }}
-                    className="flex-1 bg-slate-950/80 border border-blue-500/70 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                    className="flex-1 bg-slate-50 dark:bg-slate-950/80 border border-amber-500 rounded-xl px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleCreateCategorySubmit}
-                    className="p-1.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-white"
+                    className="p-1.5 bg-amber-500 hover:bg-amber-400 rounded-lg text-slate-950 font-bold"
                     title="Add"
                   >
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                   </button>
                   <button
                     type="button"
@@ -217,7 +217,7 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                       setIsCreatingCategory(false);
                       setNewCategoryName('');
                     }}
-                    className="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-400"
+                    className="p-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg text-slate-500"
                     title="Cancel"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -227,7 +227,7 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 font-medium"
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -241,8 +241,8 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1">
-                <Target className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1">
+                <Target className="w-3.5 h-3.5 text-amber-500" />
                 <span>Target / Goal Value</span>
               </label>
               <input
@@ -250,13 +250,13 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                 placeholder="e.g. ₹1,00,000"
                 value={targetValue}
                 onChange={(e) => setTargetValue(e.target.value)}
-                className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-blue-400" />
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-amber-500" />
                 <span>Due / Reminder Period</span>
               </label>
 
@@ -265,7 +265,7 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                 <select
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 font-medium"
                 >
                   <option value="End of month">End of month (Last day)</option>
                   {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
@@ -281,7 +281,7 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                 <select
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 font-medium"
                 >
                   <option value="Every Monday">Every Monday</option>
                   <option value="Every Tuesday">Every Tuesday</option>
@@ -299,7 +299,7 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 font-medium"
                 />
               )}
 
@@ -310,7 +310,7 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                   value="Today"
                   disabled
                   readOnly
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-400 cursor-not-allowed opacity-80"
+                  className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-80 font-medium"
                 />
               )}
 
@@ -321,35 +321,35 @@ export const EditTaskModal: React.FC<EditTaskModalProps> = ({
                   value="Every Day"
                   disabled
                   readOnly
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-400 cursor-not-allowed opacity-80"
+                  className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-80 font-medium"
                 />
               )}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Description / Notes
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500 resize-none"
+              className="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 resize-none"
             />
           </div>
 
-          <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-600/30 active:scale-95 transition-all"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/25 active:scale-95 transition-all"
             >
               Save Changes
             </button>

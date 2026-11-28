@@ -42,17 +42,17 @@ export const TodoCard: React.FC<TodoCardProps> = ({
   const handleCheckboxClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     
-    // If not completed yet, trigger celebratory confetti!
+    // Celebratory confetti when checking off
     if (!todo.isCompleted) {
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
       const x = (rect.left + rect.width / 2) / window.innerWidth;
       const y = (rect.top + rect.height / 2) / window.innerHeight;
 
       confetti({
-        particleCount: 50,
-        spread: 60,
+        particleCount: 55,
+        spread: 65,
         origin: { x, y },
-        colors: ['#3b82f6', '#10b981', '#6366f1', '#f59e0b', '#ec4899']
+        colors: ['#f59e0b', '#10b981', '#6366f1', '#ec4899', '#3b82f6']
       });
     }
 
@@ -62,28 +62,28 @@ export const TodoCard: React.FC<TodoCardProps> = ({
   // Recurrence styling
   const recurrenceStyles: Record<RecurrenceType, { bg: string; text: string; label: string }> = {
     monthly: {
-      bg: 'bg-indigo-500/10 border-indigo-500/20',
-      text: 'text-indigo-400',
+      bg: 'bg-indigo-500/10 border-indigo-500/20 dark:bg-indigo-500/15 dark:border-indigo-500/30',
+      text: 'text-indigo-600 dark:text-indigo-400',
       label: 'Monthly'
     },
     weekly: {
-      bg: 'bg-cyan-500/10 border-cyan-500/20',
-      text: 'text-cyan-400',
+      bg: 'bg-cyan-500/10 border-cyan-500/20 dark:bg-cyan-500/15 dark:border-cyan-500/30',
+      text: 'text-cyan-600 dark:text-cyan-400',
       label: 'Weekly'
     },
     daily: {
-      bg: 'bg-emerald-500/10 border-emerald-500/20',
-      text: 'text-emerald-400',
+      bg: 'bg-emerald-500/10 border-emerald-500/20 dark:bg-emerald-500/15 dark:border-emerald-500/30',
+      text: 'text-emerald-600 dark:text-emerald-400',
       label: 'Daily'
     },
     yearly: {
-      bg: 'bg-amber-500/10 border-amber-500/20',
-      text: 'text-amber-400',
+      bg: 'bg-amber-500/10 border-amber-500/20 dark:bg-amber-500/15 dark:border-amber-500/30',
+      text: 'text-amber-600 dark:text-amber-400',
       label: 'Yearly'
     },
     once: {
-      bg: 'bg-slate-700/20 border-slate-700/30',
-      text: 'text-slate-300',
+      bg: 'bg-slate-200/60 border-slate-300 dark:bg-slate-800/40 dark:border-slate-700/50',
+      text: 'text-slate-700 dark:text-slate-300',
       label: 'One-Time'
     }
   };
@@ -97,19 +97,19 @@ export const TodoCard: React.FC<TodoCardProps> = ({
   const getCategoryMeta = (cat: Category) => {
     const lower = (cat || '').toLowerCase();
     if (lower.includes('finance') || lower.includes('money') || lower.includes('card')) {
-      return { label: cat, icon: <CreditCard className="w-3.5 h-3.5 text-blue-400" /> };
+      return { label: cat, icon: <CreditCard className="w-3.5 h-3.5 text-blue-500" /> };
     }
     if (lower.includes('bill') || lower.includes('utility')) {
-      return { label: cat, icon: <Receipt className="w-3.5 h-3.5 text-amber-400" /> };
+      return { label: cat, icon: <Receipt className="w-3.5 h-3.5 text-amber-500" /> };
     }
     if (lower.includes('work') || lower.includes('career') || lower.includes('office')) {
-      return { label: cat, icon: <Briefcase className="w-3.5 h-3.5 text-purple-400" /> };
+      return { label: cat, icon: <Briefcase className="w-3.5 h-3.5 text-purple-500" /> };
     }
     if (lower.includes('health') || lower.includes('fitness') || lower.includes('habit')) {
-      return { label: cat, icon: <Heart className="w-3.5 h-3.5 text-rose-400" /> };
+      return { label: cat, icon: <Heart className="w-3.5 h-3.5 text-rose-500" /> };
     }
     if (lower.includes('personal') || lower.includes('message')) {
-      return { label: cat, icon: <User className="w-3.5 h-3.5 text-teal-400" /> };
+      return { label: cat, icon: <User className="w-3.5 h-3.5 text-emerald-500" /> };
     }
     return { label: cat, icon: <Tag className="w-3.5 h-3.5 text-slate-400" /> };
   };
@@ -119,29 +119,29 @@ export const TodoCard: React.FC<TodoCardProps> = ({
 
   return (
     <div 
-      className={`group relative rounded-2xl p-5 sm:p-6 transition-all duration-300 border ${
+      className={`group relative rounded-3xl p-5 sm:p-6 transition-all duration-300 border card-luxury ${
         todo.isCompleted 
-          ? 'bg-slate-900/40 border-slate-800/60 opacity-85' 
+          ? 'bg-slate-100/50 dark:bg-slate-900/30 border-slate-200/60 dark:border-white/[0.04] opacity-75' 
           : overdueInfo.isOverdue
-          ? 'bg-slate-900/90 border-rose-500/50 shadow-xl shadow-rose-500/5 hover:border-rose-500/70'
+          ? 'bg-white/95 dark:bg-[#0c0f19]/90 border-rose-500/40 dark:border-rose-500/40 shadow-xl shadow-rose-500/5 hover:border-rose-500/70'
           : dueInfo.isDue
-          ? 'bg-slate-900/90 border-amber-500/40 shadow-xl shadow-amber-500/5 hover:border-amber-500/70'
-          : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 hover:shadow-xl hover:shadow-blue-900/10'
+          ? 'bg-white/95 dark:bg-[#0c0f19]/90 border-amber-500/40 dark:border-amber-500/35 shadow-xl shadow-amber-500/5 hover:border-amber-500/70'
+          : 'bg-white/90 dark:bg-[#0c0f19]/80 border-slate-200/90 dark:border-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.15]'
       }`}
     >
       <div className="flex items-start gap-4">
-        {/* Large Tactile Checkbox */}
+        {/* Large Tactile Luxury Checkbox */}
         <button
           onClick={handleCheckboxClick}
           aria-label={todo.isCompleted ? 'Mark as incomplete' : 'Mark as completed'}
-          className={`relative flex-shrink-0 mt-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 flex items-center justify-center transition-all duration-200 ${
+          className={`relative flex-shrink-0 mt-1 w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 flex items-center justify-center transition-all duration-200 cursor-pointer ${
             todo.isCompleted
-              ? 'bg-emerald-500 border-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30 ring-2 ring-emerald-500/20'
+              ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/30 ring-2 ring-emerald-500/20'
               : overdueInfo.isOverdue
-              ? 'border-rose-500/80 hover:border-rose-400 bg-rose-500/10 hover:bg-rose-500/20 ring-1 ring-rose-500/30'
+              ? 'border-rose-500/80 hover:border-rose-400 bg-rose-500/10 hover:bg-rose-500/20 ring-1 ring-rose-500/20'
               : dueInfo.isDue
-              ? 'border-amber-500/80 hover:border-amber-400 bg-amber-500/10 hover:bg-amber-500/20 ring-1 ring-amber-500/30'
-              : 'border-slate-600 hover:border-blue-400 bg-slate-950/60 hover:bg-blue-500/10'
+              ? 'border-amber-500/80 hover:border-amber-400 bg-amber-500/10 hover:bg-amber-500/20 ring-1 ring-amber-500/20'
+              : 'border-slate-300 dark:border-slate-600 hover:border-amber-500 dark:hover:border-amber-400 bg-slate-50 dark:bg-slate-950/60 hover:bg-amber-500/5'
           }`}
         >
           {todo.isCompleted && (
@@ -166,7 +166,7 @@ export const TodoCard: React.FC<TodoCardProps> = ({
 
             {/* Due Today Badge if active & due today */}
             {!overdueInfo.isOverdue && dueInfo.isDue && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/20">
                 <Zap className="w-3 h-3 fill-slate-950" />
                 <span>Due Today</span>
                 {dueInfo.reason && (
@@ -183,55 +183,57 @@ export const TodoCard: React.FC<TodoCardProps> = ({
 
             {/* Current Cycle Pill */}
             {todo.recurrence !== 'once' && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700/60">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
                 <Calendar className="w-3 h-3 text-slate-400" />
                 <span>{periodDisplay}</span>
               </span>
             )}
 
             {/* Category Tag */}
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 border border-slate-700/50">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08]">
               {catMeta.icon}
               <span>{catMeta.label}</span>
             </span>
 
-            {/* Target Value Tag (e.g. ₹1,00,000 or Statement) */}
+            {/* Target Value Tag (Luxury Metallic Gold Badge) */}
             {todo.targetValue && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                <Target className="w-3 h-3 text-amber-400" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500/15 via-amber-500/20 to-amber-600/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 shadow-sm">
+                <Target className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span>Target: {todo.targetValue}</span>
               </span>
             )}
           </div>
 
           {/* Title */}
-          <h3 className={`text-base sm:text-lg font-bold tracking-tight transition-all break-words ${
-            todo.isCompleted ? 'line-through text-slate-400 font-medium' : 'text-slate-100'
+          <h3 className={`font-heading text-lg sm:text-xl font-bold tracking-tight transition-all break-words ${
+            todo.isCompleted 
+              ? 'line-through text-slate-400 dark:text-slate-500 font-normal' 
+              : 'text-slate-900 dark:text-white'
           }`}>
             {todo.title}
           </h3>
 
           {/* Description / Notes */}
           {todo.description && (
-            <p className="mt-1 text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-2">
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
               {todo.description}
             </p>
           )}
 
           {/* Bottom Info & Completed Status */}
-          <div className="mt-4 pt-3 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-3 text-slate-400">
+          <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-slate-500 dark:text-slate-400">
               {/* Due Date Indicator */}
               {todo.dueDate && (
-                <div className="flex items-center gap-1 font-medium text-slate-300">
-                  <Calendar className="w-3.5 h-3.5 text-blue-400" />
+                <div className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                  <Calendar className="w-3.5 h-3.5 text-amber-500" />
                   <span>Due: {todo.dueDate}</span>
                 </div>
               )}
 
               {/* Status Message if completed */}
               {todo.isCompleted && todo.lastCompletedAt && (
-                <div className="flex items-center gap-1.5 text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/20">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Done for {periodDisplay} ({formatDateFriendly(todo.lastCompletedAt)})</span>
                 </div>
@@ -244,10 +246,10 @@ export const TodoCard: React.FC<TodoCardProps> = ({
               {todo.recurrence !== 'once' && pastCompletionsCount > 0 && (
                 <button
                   onClick={() => onViewHistory(todo)}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-[11px] font-medium border border-slate-700/60 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-semibold border border-slate-200 dark:border-white/[0.08] transition-colors shadow-sm"
                   title="View completion timeline for past cycles"
                 >
-                  <History className="w-3 h-3 text-indigo-400" />
+                  <History className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
                   <span>{pastCompletionsCount} past {pastCompletionsCount === 1 ? 'cycle' : 'cycles'}</span>
                 </button>
               )}
@@ -257,7 +259,7 @@ export const TodoCard: React.FC<TodoCardProps> = ({
                 <button
                   onClick={() => onResetCycle(todo.id)}
                   title="Reset status for this cycle"
-                  className="p-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -267,7 +269,7 @@ export const TodoCard: React.FC<TodoCardProps> = ({
               <button
                 onClick={() => onEdit(todo)}
                 title="Edit task"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <Edit3 className="w-3.5 h-3.5" />
               </button>
@@ -280,7 +282,7 @@ export const TodoCard: React.FC<TodoCardProps> = ({
                   }
                 }}
                 title="Delete task"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

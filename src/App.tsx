@@ -7,15 +7,34 @@ import { TodoCard } from './components/TodoCard';
 import { AddTaskModal } from './components/AddTaskModal';
 import { EditTaskModal } from './components/EditTaskModal';
 import { HistoryModal } from './components/HistoryModal';
-import { TodoItem, FilterState, ViewFilter } from './types/todo';
+import { TodoItem, FilterState } from './types/todo';
 import { loadTodos, saveTodos, loadCategories, saveCategories } from './utils/storage';
 import { getCurrentPeriodKey, getDueTodayInfo, getOverdueInfo } from './utils/dateUtils';
-import { Plus, CheckSquare, Zap, Sparkles } from 'lucide-react';
+import { Plus, CheckSquare, Zap } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<TodoItem[]>(() => loadTodos());
   const [categories, setCategories] = useState<string[]>(() => loadCategories());
   
+  // Theme state (Dark / Light)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('taskpulse_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return 'dark'; // default to luxurious dark mode
+  });
+
+  // Apply theme class to document element
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('dark', 'light');
+    root.classList.add(theme);
+    localStorage.setItem('taskpulse_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   // Default view: 'due_today' for immediate single-look efficiency!
   const [filter, setFilter] = useState<FilterState>({
     view: 'due_today',
@@ -28,11 +47,12 @@ export const App: React.FC = () => {
   const [editingTodo, setEditingTodo] = useState<TodoItem | null>(null);
   const [historyTodo, setHistoryTodo] = useState<TodoItem | null>(null);
 
-  // Sync to localStorage
+  // Sync todos to localStorage
   useEffect(() => {
     saveTodos(todos);
   }, [todos]);
 
+  // Sync categories to localStorage
   useEffect(() => {
     saveCategories(categories);
   }, [categories]);
@@ -73,7 +93,6 @@ export const App: React.FC = () => {
         let history = [...(t.completionHistory || [])];
 
         if (willBeCompleted) {
-          // Record in history if recurring
           if (t.recurrence !== 'once') {
             const existingIdx = history.findIndex((h) => h.periodKey === t.currentPeriodKey);
             if (existingIdx >= 0) {
@@ -83,7 +102,6 @@ export const App: React.FC = () => {
             }
           }
         } else {
-          // Reverting completion
           if (t.recurrence !== 'once') {
             history = history.filter((h) => h.periodKey !== t.currentPeriodKey);
           }
@@ -164,14 +182,12 @@ export const App: React.FC = () => {
       // View Filter
       if (filter.view === 'due_today') {
         const dueInfo = getDueTodayInfo(todo);
-        // In due_today view: show pending due today, or if status is completed, show what was completed today
         if (filter.status === 'completed') {
           const completedToday = todo.isCompleted && todo.lastCompletedAt?.startsWith(todayKey);
           if (!completedToday) return false;
         } else if (filter.status === 'active') {
           if (!dueInfo.isDue) return false;
         } else {
-          // 'all'
           const completedToday = todo.isCompleted && todo.lastCompletedAt?.startsWith(todayKey);
           if (!dueInfo.isDue && !completedToday) return false;
         }
@@ -216,10 +232,12 @@ export const App: React.FC = () => {
   }, [todos, filter, todayKey]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-blue-600/30">
+    <div className={`min-h-screen ${theme === 'dark' ? 'theme-bg-dark text-slate-100' : 'theme-bg-light text-slate-900'} flex flex-col transition-colors duration-300 selection:bg-amber-500/20 selection:text-amber-600 dark:selection:text-amber-300`}>
       {/* Top Navbar */}
       <Navbar
         todos={todos}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenAddModal={() => setIsAddModalOpen(true)}
         onImportTodos={handleImportTodos}
       />
@@ -229,25 +247,25 @@ export const App: React.FC = () => {
         {/* Welcome & Context Banner */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <div className="flex items-center gap-2.5">
+              <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Todo & Target Orbit
               </h1>
               {filter.view === 'due_today' && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950">
-                  <Zap className="w-3 h-3 fill-slate-950" />
-                  Due Today Focus
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20">
+                  <Zap className="w-3.5 h-3.5 fill-slate-950" />
+                  Due Today
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
               Track daily habits, weekly targets, credit card spend milestones & recurring bills.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">Showing:</span>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-blue-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Showing:</span>
+            <span className="text-xs font-bold px-3 py-1 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-white/[0.08] text-amber-600 dark:text-amber-400 shadow-sm">
               {filteredTodos.length} {filteredTodos.length === 1 ? 'task' : 'tasks'}
             </span>
           </div>
@@ -282,18 +300,18 @@ export const App: React.FC = () => {
 
         {/* Task Cards Section */}
         {filteredTodos.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-800 p-8 sm:p-12 text-center bg-slate-900/30">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center mb-4">
+          <div className="rounded-3xl border border-dashed border-slate-300 dark:border-white/[0.08] p-8 sm:p-14 text-center bg-white/50 dark:bg-slate-900/30 backdrop-blur-xl shadow-sm">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/[0.08] text-slate-400 dark:text-slate-500 flex items-center justify-center mb-4 shadow-sm">
               <CheckSquare className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-bold text-slate-200">
+            <h3 className="font-heading text-xl font-bold text-slate-800 dark:text-slate-100">
               {filter.view === 'due_today' 
                 ? 'All caught up for today!' 
                 : filter.view === 'overdue'
                 ? 'No overdue tasks!'
                 : 'No tasks in this view'}
             </h3>
-            <p className="mt-1 text-xs sm:text-sm text-slate-400 max-w-sm mx-auto">
+            <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto font-medium">
               {filter.view === 'due_today'
                 ? 'No pending items need action today. Switch tabs to see upcoming weekly, monthly, or all tasks.'
                 : filter.view === 'overdue'
@@ -302,20 +320,20 @@ export const App: React.FC = () => {
                 ? 'No completed tasks yet in this view. Finish a task and check the box!'
                 : 'No tasks match your active filters. Click Add Task to create one!'}
             </p>
-            <div className="mt-5 flex items-center justify-center gap-3">
+            <div className="mt-6 flex items-center justify-center gap-3">
               {filter.view === 'due_today' && (
                 <button
                   onClick={() => setFilter(f => ({ ...f, view: 'all' }))}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition-all"
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-all shadow-sm"
                 >
                   View All Tasks
                 </button>
               )}
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/25 transition-all"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <Plus className="w-4 h-4 stroke-[3]" />
                 <span>Create a Task</span>
               </button>
             </div>
@@ -341,15 +359,15 @@ export const App: React.FC = () => {
       <div className="fixed sm:hidden bottom-6 right-6 z-40">
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-xl shadow-blue-500/40 active:scale-95 transition-all"
+          className="w-14 h-14 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-slate-950 flex items-center justify-center shadow-2xl shadow-amber-500/40 active:scale-95 transition-all"
           aria-label="Add Task"
         >
-          <Plus className="w-7 h-7 stroke-[2.5]" />
+          <Plus className="w-7 h-7 stroke-[3]" />
         </button>
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 dark:border-white/[0.06] py-6 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
         <p>TaskPulse • Continuous habit & target tracking with cycle rollover</p>
       </footer>
 
