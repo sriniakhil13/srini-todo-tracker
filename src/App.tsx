@@ -242,7 +242,9 @@ export const App: React.FC = () => {
         {/* Crisp Metric Cards */}
         <StatsOverview 
           todos={todos} 
+          completedTodayCount={completedTodayCount}
           onSelectDueTodayView={() => setFilter(f => ({ ...f, view: 'due_today', status: 'active' }))}
+          onSelectMonthlyView={() => setFilter(f => ({ ...f, view: 'monthly', status: 'all' }))}
         />
 
         {/* Filter Bar (Tabs with Due Today front & center, Category, Search) */}
