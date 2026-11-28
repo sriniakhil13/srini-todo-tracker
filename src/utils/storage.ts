@@ -1,8 +1,8 @@
 import { TodoItem } from '../types/todo';
 import { getCurrentPeriodKey } from './dateUtils';
 
-const STORAGE_KEY = 'lifepulse_todos_v1';
-const CATEGORIES_STORAGE_KEY = 'lifepulse_categories_v1';
+const STORAGE_KEY = 'taskpulse_todos_v2';
+const CATEGORIES_STORAGE_KEY = 'taskpulse_categories_v2';
 
 export const DEFAULT_CATEGORIES: string[] = [
   'Finance & Money',
@@ -38,98 +38,8 @@ export function saveCategories(categories: string[]): void {
   }
 }
 
-export const INITIAL_SAMPLE_TODOS: TodoItem[] = [
-  {
-    id: 'sample-1',
-    title: 'Equitas PowerMiles 1L Target for Diamond',
-    description: 'Monthly spend target on credit card to unlock Diamond tier milestone points.',
-    recurrence: 'monthly',
-    category: 'Finance & Money',
-    priority: 'high',
-    targetValue: '₹1,00,000',
-    dueDate: 'End of month',
-    isCompleted: false,
-    currentPeriodKey: getCurrentPeriodKey('monthly'),
-    completionHistory: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'sample-2',
-    title: 'Pay Credit Card Bill',
-    description: 'Clear statement balance in full before grace period deadline.',
-    recurrence: 'monthly',
-    category: 'Bills & Utilities',
-    priority: 'high',
-    targetValue: 'Statement Balance',
-    dueDate: '5th of month',
-    isCompleted: false,
-    currentPeriodKey: getCurrentPeriodKey('monthly'),
-    completionHistory: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'sample-3',
-    title: 'Message John / Follow up on proposal',
-    description: 'Quick check-in via WhatsApp or email regarding next week timeline.',
-    recurrence: 'once',
-    category: 'Personal',
-    priority: 'medium',
-    targetValue: '1 Message',
-    dueDate: 'Today',
-    isCompleted: false,
-    currentPeriodKey: 'once',
-    completionHistory: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'sample-4',
-    title: 'Weekly Financial & Expense Audit',
-    description: 'Review bank transactions, subscriptions, and budget categories.',
-    recurrence: 'weekly',
-    category: 'Finance & Money',
-    priority: 'medium',
-    targetValue: '30 mins',
-    dueDate: 'Every Sunday',
-    isCompleted: false,
-    currentPeriodKey: getCurrentPeriodKey('weekly'),
-    completionHistory: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'sample-5',
-    title: 'Morning 45-min Workout & 3L Water',
-    description: 'Maintain daily physical fitness and hydration streak.',
-    recurrence: 'daily',
-    category: 'Health & Habits',
-    priority: 'medium',
-    targetValue: '45 mins / 3L',
-    dueDate: 'Every Day',
-    isCompleted: false,
-    currentPeriodKey: getCurrentPeriodKey('daily'),
-    completionHistory: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'sample-6',
-    title: 'Annual Tax Filing & Investment Proofs',
-    description: 'Submit 80C deductions, insurance receipts, and calculate tax rebate.',
-    recurrence: 'yearly',
-    category: 'Finance & Money',
-    priority: 'high',
-    targetValue: 'Form 16 / ITR',
-    dueDate: '2026-07-31',
-    isCompleted: false,
-    currentPeriodKey: getCurrentPeriodKey('yearly'),
-    completionHistory: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  }
-];
+// Clean initial data - starts completely empty for production use
+export const INITIAL_SAMPLE_TODOS: TodoItem[] = [];
 
 // Helper to normalize legacy category keys
 const categoryMap: Record<string, string> = {
@@ -144,7 +54,6 @@ const categoryMap: Record<string, string> = {
 
 export function normalizeRecurringTasks(tasks: TodoItem[]): TodoItem[] {
   return tasks.map((task) => {
-    // Normalize category if it's an old legacy key
     const normalizedCategory = categoryMap[task.category] || task.category;
     let updatedTask = { ...task, category: normalizedCategory };
 
@@ -180,8 +89,8 @@ export function loadTodos(): TodoItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SAMPLE_TODOS));
-      return INITIAL_SAMPLE_TODOS;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      return [];
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -192,7 +101,7 @@ export function loadTodos(): TodoItem[] {
   } catch (err) {
     console.error('Failed to load tasks from localStorage', err);
   }
-  return INITIAL_SAMPLE_TODOS;
+  return [];
 }
 
 export function saveTodos(todos: TodoItem[]): void {
