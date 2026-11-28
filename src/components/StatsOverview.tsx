@@ -2,7 +2,7 @@ import React from 'react';
 import { 
   Zap,
   CheckCircle2, 
-  CreditCard, 
+  CalendarRange, 
   Target 
 } from 'lucide-react';
 import { TodoItem } from '../types/todo';
@@ -90,17 +90,17 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500/30" />
       </div>
 
-      {/* 3. Monthly Targets (Credit cards & recurring) */}
+      {/* 3. Monthly Targets (Generic monthly goals: savings, projects, fitness, bills, etc.) */}
       <div 
         onClick={onSelectMonthlyView}
         className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md relative overflow-hidden group hover:border-slate-700/80 cursor-pointer transition-all"
       >
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            Monthly Targets
+            Monthly Goals
           </span>
           <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center">
-            <CreditCard className="w-4 h-4" />
+            <CalendarRange className="w-4 h-4" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline gap-2">
@@ -112,7 +112,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           </span>
         </div>
         <p className="mt-1 text-[11px] text-slate-400">
-          {currentMonthName} card & bill targets
+          {currentMonthName} monthly goals & tasks
         </p>
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-500/30" />
       </div>
