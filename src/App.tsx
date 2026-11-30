@@ -8,7 +8,7 @@ import { AddTaskModal } from './components/AddTaskModal';
 import { EditTaskModal } from './components/EditTaskModal';
 import { HistoryModal } from './components/HistoryModal';
 import { TodoItem, FilterState } from './types/todo';
-import { loadTodos, saveTodos, loadCategories, saveCategories } from './utils/storage';
+import { loadTodos, saveTodos, loadCategories, saveCategories, normalizeRecurringTasks } from './utils/storage';
 import { getCurrentPeriodKey, getDueTodayInfo, getOverdueInfo } from './utils/dateUtils';
 import { fetchFromCloud, saveToCloud, SyncState } from './utils/cloudSync';
 import { Plus, CheckSquare, Zap } from 'lucide-react';
@@ -37,12 +37,15 @@ export const App: React.FC = () => {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  // Initial cloud fetch from Netlify Blobs
+  // Initial cloud fetch from Netlify Blobs with automatic cycle rollover
   useEffect(() => {
     fetchFromCloud().then((cloudData) => {
       if (cloudData) {
         if (Array.isArray(cloudData.todos) && cloudData.todos.length > 0) {
-          setTodos(cloudData.todos);
+          const normalized = normalizeRecurringTasks(cloudData.todos);
+          setTodos(normalized);
+          saveTodos(normalized);
+          saveToCloud(normalized, cloudData.categories || categories, setSyncState);
         }
         if (Array.isArray(cloudData.categories) && cloudData.categories.length > 0) {
           setCategories(cloudData.categories);
@@ -51,6 +54,20 @@ export const App: React.FC = () => {
       }
     });
   }, []);
+
+  // Ensure tasks whose calendar period has rolled over (e.g. from Nov to Dec) automatically reset for the new cycle
+  useEffect(() => {
+    const normalized = normalizeRecurringTasks(todos);
+    const hasChanges = normalized.some((t, i) => 
+      t.isCompleted !== todos[i]?.isCompleted || 
+      t.currentPeriodKey !== todos[i]?.currentPeriodKey
+    );
+    if (hasChanges) {
+      setTodos(normalized);
+      saveTodos(normalized);
+      saveToCloud(normalized, categories, setSyncState);
+    }
+  }, [todos, categories]);
 
   // Default view: 'due_today' for immediate single-look efficiency!
   const [filter, setFilter] = useState<FilterState>({
@@ -86,6 +103,13 @@ export const App: React.FC = () => {
   const overdueTasks = useMemo(() => {
     return todos.filter((t) => getOverdueInfo(t).isOverdue);
   }, [todos]);
+
+  // Monthly tasks count
+  const monthlyTodosCount = useMemo(() => {
+    return todos.filter((t) => t.recurrence === 'monthly').length;
+  }, [todos]);
+
+  const currentMonthName = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date());
 
   // Completed today count
   const todayKey = getCurrentPeriodKey('daily');
@@ -290,8 +314,10 @@ export const App: React.FC = () => {
         <DueTodayBanner
           dueTasks={dueTodayTasks}
           completedTodayCount={completedTodayCount}
+          monthlyTasksCount={monthlyTodosCount}
           currentView={filter.view}
           onSelectDueTodayView={() => setFilter(f => ({ ...f, view: 'due_today', status: 'active' }))}
+          onSelectMonthlyView={() => setFilter(f => ({ ...f, view: 'monthly', status: 'all' }))}
         />
 
         {/* Crisp Metric Cards */}
@@ -335,10 +361,18 @@ export const App: React.FC = () => {
                 ? 'No completed tasks yet in this view. Finish a task and check the box!'
                 : 'No tasks match your active filters. Click Add Task to create one!'}
             </p>
-            <div className="mt-6 flex items-center justify-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {filter.view === 'due_today' && monthlyTodosCount > 0 && (
+                <button
+                  onClick={() => setFilter(f => ({ ...f, view: 'monthly', status: 'all' }))}
+                  className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-100 font-bold text-xs sm:text-sm shadow-sm transition-all"
+                >
+                  View {currentMonthName} Goals ({monthlyTodosCount})
+                </button>
+              )}
               {filter.view === 'due_today' && (
                 <button
-                  onClick={() => setFilter(f => ({ ...f, view: 'all' }))}
+                  onClick={() => setFilter(f => ({ ...f, view: 'all', status: 'all' }))}
                   className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-all shadow-sm"
                 >
                   View All Tasks

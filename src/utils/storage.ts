@@ -52,6 +52,14 @@ const categoryMap: Record<string, string> = {
   learning: 'Learning',
 };
 
+/**
+ * Normalizes recurring tasks across calendar rollovers:
+ * If a task is monthly and the month changed (e.g. from Nov to Dec),
+ * or weekly and the week changed, or daily and the day changed:
+ * 1. Automatically records the past completion in completionHistory
+ * 2. Resets isCompleted to false for the new cycle
+ * 3. Updates currentPeriodKey to the new period (e.g. "2026-12")
+ */
 export function normalizeRecurringTasks(tasks: TodoItem[]): TodoItem[] {
   return tasks.map((task) => {
     const normalizedCategory = categoryMap[task.category] || task.category;
@@ -62,12 +70,15 @@ export function normalizeRecurringTasks(tasks: TodoItem[]): TodoItem[] {
     const actualCurrentKey = getCurrentPeriodKey(updatedTask.recurrence);
     if (updatedTask.currentPeriodKey !== actualCurrentKey) {
       let history = [...(updatedTask.completionHistory || [])];
-      if (updatedTask.isCompleted && updatedTask.lastCompletedAt) {
+      
+      // If it was completed in the previous period, ensure it's saved in history
+      if (updatedTask.isCompleted) {
+        const completedDate = updatedTask.lastCompletedAt || updatedTask.updatedAt || new Date().toISOString();
         const alreadyInHistory = history.some(h => h.periodKey === updatedTask.currentPeriodKey);
         if (!alreadyInHistory) {
           history.push({
             periodKey: updatedTask.currentPeriodKey,
-            completedAt: updatedTask.lastCompletedAt
+            completedAt: completedDate
           });
         }
       }
@@ -75,7 +86,8 @@ export function normalizeRecurringTasks(tasks: TodoItem[]): TodoItem[] {
       return {
         ...updatedTask,
         currentPeriodKey: actualCurrentKey,
-        isCompleted: false,
+        isCompleted: false, // Freshly open for the new month/cycle!
+        lastCompletedAt: undefined, // Clear for current cycle
         completionHistory: history,
         updatedAt: new Date().toISOString(),
       };

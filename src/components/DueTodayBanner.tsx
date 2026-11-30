@@ -1,24 +1,31 @@
 import React from 'react';
-import { Zap, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Zap, CheckCircle2, ArrowRight, CalendarRange } from 'lucide-react';
 import { TodoItem, ViewFilter } from '../types/todo';
 import { isLastDayOfMonth, isLastDayOfWeek, getDaysLeftInMonth } from '../utils/dateUtils';
 
 interface DueTodayBannerProps {
   dueTasks: TodoItem[];
   completedTodayCount: number;
+  monthlyTasksCount: number;
   currentView: ViewFilter;
   onSelectDueTodayView: () => void;
+  onSelectMonthlyView?: () => void;
 }
 
 export const DueTodayBanner: React.FC<DueTodayBannerProps> = ({
   dueTasks,
   completedTodayCount,
+  monthlyTasksCount,
   currentView,
   onSelectDueTodayView,
+  onSelectMonthlyView,
 }) => {
   const isMonthEnd = isLastDayOfMonth();
   const isWeekEnd = isLastDayOfWeek();
   const daysLeftInMonth = getDaysLeftInMonth();
+  const todayDateNum = new Date().getDate();
+  const currentMonthName = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date());
+  const isMonthStart = todayDateNum <= 3;
   const totalDue = dueTasks.length;
 
   return (
@@ -33,11 +40,19 @@ export const DueTodayBanner: React.FC<DueTodayBannerProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="font-heading text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                {totalDue > 0 ? `${totalDue} Task${totalDue === 1 ? '' : 's'} Due Today` : 'All Caught Up For Today!'}
+                {totalDue > 0 
+                  ? `${totalDue} Task${totalDue === 1 ? '' : 's'} Due Today` 
+                  : isMonthStart 
+                  ? `Welcome to ${currentMonthName}!` 
+                  : 'All Caught Up For Today!'}
               </h2>
-              {totalDue > 0 && (
+              {totalDue > 0 ? (
                 <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-slate-950 rounded-full shadow-sm">
                   Action Required
+                </span>
+              ) : isMonthStart && (
+                <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 rounded-full shadow-sm">
+                  New Cycle Active
                 </span>
               )}
             </div>
@@ -50,6 +65,8 @@ export const DueTodayBanner: React.FC<DueTodayBannerProps> = ({
                   {isWeekEnd && ', plus end-of-week reviews'}
                   {!isMonthEnd && ` (${daysLeftInMonth} days left in month cycle)`}.
                 </>
+              ) : isMonthStart && monthlyTasksCount > 0 ? (
+                <>Your recurring monthly targets have automatically reset and are fresh for {currentMonthName}.</>
               ) : (
                 <>Great job! You have cleared all targets and daily items due for today.</>
               )}
@@ -73,6 +90,16 @@ export const DueTodayBanner: React.FC<DueTodayBannerProps> = ({
             >
               <span>View Due Today</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          )}
+
+          {currentView !== 'monthly' && totalDue === 0 && monthlyTasksCount > 0 && onSelectMonthlyView && (
+            <button
+              onClick={onSelectMonthlyView}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-100 font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95"
+            >
+              <CalendarRange className="w-4 h-4" />
+              <span>View {currentMonthName} Goals ({monthlyTasksCount})</span>
             </button>
           )}
         </div>
